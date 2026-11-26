@@ -1,4 +1,10 @@
-from database import get_db_connection
+import importlib
+
+try:
+    from .database import get_db_connection
+except ImportError:
+    _db_mod = importlib.import_module("3_database.database")
+    get_db_connection = _db_mod.get_db_connection
 
 # 1. User Login Verification
 def verify_user(officer_id, password_hash):

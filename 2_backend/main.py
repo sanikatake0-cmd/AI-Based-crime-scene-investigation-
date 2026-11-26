@@ -1,7 +1,22 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-import crud
-from models import LoginRequest, CaseRequest, EvidenceRequest
+import importlib
+import os
+import sys
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.append(ROOT_DIR)
+
+crud = importlib.import_module("3_database.crud")
+models = importlib.import_module("3_database.models")
+database = importlib.import_module("3_database.database")
+
+# models.py madhun ghyaychi navve ithe jodaychi
+for _name in dir(models):
+    if not _name.startswith("_"):
+        globals()[_name] = getattr(models, _name)
+
 
 app = FastAPI(title="Scene Lens AI - Crime Scene Investigation API")
 

@@ -1,16 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>   <!--SAYING BROWNSER THAT CODE IS HTML CODE-->
+<html lang="en"> <!-- MAIN HTML DOCUMENT Start -->
+<!-- our screens language is english -->
 
-<head>
+<head>          <!-- pages setting and setup part -->
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AI Crime Scene Investigation System</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .screen-content { display: none; }
-    .screen-content.active { display: block !important; } 
-    .perspective-room { perspective: 900px; }
-    .room-box { transform-style: preserve-3d; transition: transform 0.3s ease-out; }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> <!-- adjust screens layout accordind to device -->
+  <title>AI Crime Scene Investigation System</title> <!--page title seen on page -->
+  <script src="https://cdn.tailwindcss.com"></script> <!--load the tailwind css on internet and we used the classes of that -->
+  
+
+  <style>          /* inside that 9 rules of css */        
+    .screen-content { display: none; }         /*1.all screens hide 1 to 8 */
+    .screen-content.active { display: block !important; } /*2.seen only activated screen*/                          
+    .perspective-room { perspective: 900px; } /*3.give the depth of 3D container */
+    .room-box { transform-style: preserve-3d; transition: transform 0.3s ease-out; } 
     .scrollbar-none::-webkit-scrollbar { display: none; }
     .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
     html, body { overflow-x: hidden; width: 100%; position: relative; }
@@ -25,13 +28,12 @@
     }
     .animate-pop { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
-</head>
-
-<body class="bg-gradient-to-b from-slate-950 via-slate-900 to-black min-h-screen text-slate-100 font-sans w-full overflow-x-hidden flex flex-col justify-between select-none">
-
+</head><!-- end the all pages setting & style -->
+<!-- user friendly part user seeing,reading and clicking the buttons present on the screen -->
+<body class="bg-gradient-to-b from-slate-950 via-slate-900 to-black min-h-screen text-slate-100 font-sans w-full overflow-x-hidden flex flex-col justify-between select-none"><!--  give the background color, font, full height, no horizontal scroll, and vertical layout -->
   <!-- REAL-TIME SMS POP-UP BANNER FOR OTP -->
-  <div id="otpToastBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[100] w-11/12 max-w-md bg-slate-900/95 border-2 border-amber-400 text-slate-100 p-4 rounded-2xl shadow-2xl backdrop-blur-md animate-toast">
-    <div class="flex items-start space-x-3">
+  <div id="otpToastBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[100] w-11/12 max-w-md bg-slate-900/95 border-2 border-amber-400 text-slate-100 p-4 rounded-2xl shadow-2xl backdrop-blur-md animate-toast">/<!-- Hidden floating 2FA OTP SMS banner positioned at top-center above all layers with dark blur styling and slide-down animation -->/
+    <div class="flex items-start space-x-3"><!-- Row putting icon, message, and close button side-by-side at the top with spacing -->
       <div class="w-9 h-9 bg-amber-400 rounded-xl flex items-center justify-center text-slate-950 font-black text-lg shrink-0">💬</div>
       <div class="flex-1">
         <div class="flex items-center justify-between">
@@ -204,11 +206,18 @@
             </div>
 
             <!-- FIELD 3: PASSWORD -->
+            <!-- FIELD 3: PASSWORD WITH SHOW/HIDE EYE TOGGLE -->
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1 uppercase tracking-wider">Password *</label>
-              <input type="password" id="officerPasswordInput" placeholder="Enter official password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500 transition-all">
+              <!-- Relative wrapper so eye icon sits cleanly inside the right side of the password box -->
+              <div class="relative flex items-center">
+                <input type="password" id="officerPasswordInput" placeholder="Enter official password" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500 transition-all">
+                <!-- Toggle button to show or hide password characters -->
+                <button type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()" aria-label="Show or hide password" class="absolute right-3 text-slate-500 hover:text-slate-800 text-base leading-none cursor-pointer select-none transition">
+                  👁️
+                </button>
+              </div>
             </div>
-
             <!-- FIELD 4: 2FA OTP -->
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -738,6 +747,15 @@
     }
 
     // STRICT LOGIN VALIDATION ENGINE
+    // AUTHORIZED FORENSIC OFFICERS DATABASE (Exact Match Validation)
+    const authorizedOfficers = [
+      { id: "PCB-20417", name: "Inspector Sanika Take", password: "Forensic@2026" },
+      { id: "PCB-20416", name: "Inspector Rajesh Patil", password: "Forensic@2026" },
+      { id: "PCB-20816", name: "Officer Amit Deshmukh", password: "Forensic@2026" }
+    ];
+
+    // STRICT LOGIN VALIDATION ENGINE
+    // DYNAMIC LOGIN VALIDATION ENGINE (Any valid officer name & PCB-XXXXX ID allowed)
     function performLogin() {
       clearLoginError();
 
@@ -745,8 +763,13 @@
       const idInput = document.getElementById('officerIdInput');
       const pwdInput = document.getElementById('officerPasswordInput');
 
+      // Clear previous red error highlights
+      [nameInput, idInput, pwdInput].forEach(inp => {
+        if (inp) inp.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+      });
+
       const nameVal = nameInput ? nameInput.value.trim() : "";
-      const idVal = idInput ? idInput.value.trim() : "";
+      const idVal = idInput ? idInput.value.trim().toUpperCase() : "";
       const pwdVal = pwdInput ? pwdInput.value.trim() : "";
 
       let enteredOtp = "";
@@ -754,14 +777,39 @@
         enteredOtp += document.getElementById(`otp-${i}`)?.value.trim() || "";
       }
 
+      // 1. Check empty required fields
       if (!nameVal || !idVal || !pwdVal) {
         showLoginError("⚠️ Please fill in Officer Name, Officer ID, and Password.");
-        if (!nameVal && nameInput) nameInput.classList.add('border-rose-500');
-        if (!idVal && idInput) idInput.classList.add('border-rose-500');
-        if (!pwdVal && pwdInput) pwdInput.classList.add('border-rose-500');
+        if (!nameVal && nameInput) nameInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        if (!idVal && idInput) idInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        if (!pwdVal && pwdInput) pwdInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
         return;
       }
 
+      // 2. Validate Officer Name format (at least 3 letters/spaces/dots, no single character or numbers)
+      const namePattern = /^[A-Za-z\s.]{3,}$/;
+      if (!namePattern.test(nameVal)) {
+        showLoginError("❌ Invalid Officer Name! Enter at least 3 letters (alphabets only).");
+        if (nameInput) nameInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        return;
+      }
+
+      // 3. Validate Officer ID format (e.g. PCB-20417 or PCB-20147)
+      const idPattern = /^PCB-\d{5}$/;
+      if (!idPattern.test(idVal)) {
+        showLoginError("❌ Invalid Officer ID format! Use format like PCB-20417.");
+        if (idInput) idInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        return;
+      }
+
+      // 4. Validate official password
+      if (pwdVal !== "Forensic@2026") {
+        showLoginError("❌ Incorrect Password! Please enter the valid official password.");
+        if (pwdInput) pwdInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        return;
+      }
+
+      // 5. Validate 2FA OTP
       if (!activeOtpCode) {
         showLoginError("⚠️ OTP Code missing! Click 'Get OTP via SMS' to request your 2FA code.");
         return;
@@ -777,6 +825,7 @@
         return;
       }
 
+      // All checks passed -> dynamically set officer name and open Cases screen
       isLoggedIn = true;
       handleOfficerNameChange(nameVal);
 
@@ -788,8 +837,21 @@
       closeOtpToast();
       showScreen('cases');
     }
+    // TOGGLE PASSWORD VISIBILITY (SHOW / HIDE)
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('officerPasswordInput');
+      const eyeBtn = document.getElementById('togglePasswordBtn');
+      if (!pwdInput) return;
 
-    function triggerSmsOtp() {
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        if (eyeBtn) eyeBtn.textContent = '🙈';
+      } else {
+        pwdInput.type = 'password';
+        if (eyeBtn) eyeBtn.textContent = '👁️';
+      }
+    }
+      function triggerSmsOtp() {
       activeOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
       
       const otpDisplay = document.getElementById('generatedOtpDisplay');
